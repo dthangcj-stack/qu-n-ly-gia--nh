@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý gia đình</title>
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#1e293b;
+}
+header{
+    background:#2563eb;
+    color:white;
+    padding:22px 18px;
+}
+header h1{
+    margin:0 0 6px;
+    font-size:25px;
+}
+header p{
+    margin:0;
+    font-size:14px;
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:16px;
+}
+.menu{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-bottom:20px;
+}
+.menu button{
+    background:white;
+    color:#1e293b;
+    border:2px solid transparent;
+    padding:18px 8px;
+    border-radius:12px;
+    box-shadow:0 2px 7px #0001;
+    font-size:16px;
+    cursor:pointer;
+}
+.menu button.active{
+    border-color:#2563eb;
+    background:#eff6ff;
+}
+.menu span{
+    display:block;
+    font-size:27px;
+    margin-bottom:8px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:15px;
+    box-shadow:0 2px 7px #0001;
+}
+h2{
+    font-size:20px;
+    margin-top:0;
+}
+input,select{
+    width:100%;
+    padding:12px;
+    margin:7px 0;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    font-size:15px;
+}
+button{
+    cursor:pointer;
+}
+.add{
+    background:#2563eb;
+    color:white;
+    border:0;
+    padding:12px 18px;
+    border-radius:8px;
+    width:100%;
+    font-size:16px;
+    margin-top:5px;
+}
+.item{
+    padding:12px 0;
+    border-bottom:1px solid #e2e8f0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+}
+.item-left{
+    flex:1;
+}
+.item-name{
+    font-weight:bold;
+}
+.item-date{
+    color:#64748b;
+    font-size:13px;
+    margin-top:4px;
+}
+.del{
+    background:#dc2626;
+    color:white;
+    border:0;
+    border-radius:6px;
+    padding:8px 12px;
+}
+.done{
+    text-decoration:line-through;
+    color:#94a3b8;
+}
+.check{
+    width:auto;
+    margin-right:8px;
+}
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+}
+.stat{
+    background:#eff6ff;
+    padding:12px;
+    border-radius:9px;
+    text-align:center;
+}
+.stat strong{
+    display:block;
+    font-size:22px;
+    color:#2563eb;
+}
+.money-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+}
+.money-box{
+    padding:14px 8px;
+    border-radius:9px;
+    text-align:center;
+    background:#f8fafc;
+}
+.money-box strong{
+    display:block;
+    font-size:18px;
+    margin-top:5px;
+}
+.page{
+    display:none;
+}
+.page.active{
+    display:block;
+}
+.empty{
+    color:#94a3b8;
+    text-align:center;
+    padding:20px;
+}
+.income{
+    color:#16a34a;
+}
+.expense{
+    color:#dc2626;
+}
+.balance{
+    color:#2563eb;
+}
+.paid{
+    color:#16a34a;
+    font-weight:bold;
+}
+.unpaid{
+    color:#dc2626;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🏡 Quản lý gia đình</h1><p>Ngôi nhà gọn gàng – Cuộc sống dễ dàng</p>
+</header>
+<div class="container">
+<!-- MENU -->
+<div class="menu">
+<button class="active" onclick="showPage('work',this)">
+<span>📋</span>Công việc
+</button>
+<button onclick="showPage('money',this)">
+<span>💰</span>Thu chi
+</button>
+<button onclick="showPage('shop',this)">
+<span>🛒</span>Mua sắm
+</button>
+<button onclick="showPage('member',this)">
+<span>👨‍👩‍👧</span>Thành viên
+</button>
+<button onclick="showPage('calendar',this)">
+<span>📅</span>Lịch gia đình
+</button>
+<button onclick="showPage('bill',this)">
+<span>🧾</span>Hóa đơn
+</button>
+</div>
+<!-- ================= CÔNG VIỆC ================= -->
+<section class="page active" id="work">
+<div class="card">
+<h2>📋 Quản lý công việc</h2>
+<div class="stats">
+<div class="stat">
+<strong id="total">0</strong>
+Tổng việc
+</div>
+<div class="stat">
+<strong id="pending">0</strong>
+Chưa làm
+</div>
+<div class="stat">
+<strong id="completed">0</strong>
+Đã xong
+</div>
+</div>
+</div>
+<div class="card">
+<h2>➕ Thêm công việc</h2>
+<input id="workName" placeholder="Tên công việc">
+<input id="workDate" type="date">
+<button class="add" onclick="addWork()">
+Thêm công việc
+</button>
+<div id="workList"></div>
+</div>
+</section>
+<!-- ================= THU CHI ================= -->
+<section class="page" id="money">
+<div class="card">
+<h2>💰 Quản lý thu chi</h2>
+<div class="money-stats">
+<div class="money-box">
+Tổng thu
+<strong class="income" id="totalIncome">0 đ</strong>
+</div>
+<div class="money-box">
+Tổng chi
+<strong class="expense" id="totalExpense">0 đ</strong>
+</div>
+<div class="money-box">
+Số dư
+<strong class="balance" id="balance">0 đ</strong>
+</div>
+</div>
+</div>
+<div class="card">
+<h2>➕ Thêm khoản thu / chi</h2>
+<select id="moneyType">
+<option value="income">Khoản thu</option>
+<option value="expense">Khoản chi</option>
+</select>
+<input id="moneyName" placeholder="Nội dung">
+<input id="moneyAmount" type="number" placeholder="Số tiền">
+<input id="moneyDate" type="date">
+<button class="add" onclick="addMoney()">
+Thêm khoản
+</button>
+<div id="moneyList"></div>
+</div>
+</section>
+<!-- ================= MUA SẮM ================= -->
+<section class="page" id="shop">
+<div class="card">
+<h2>🛒 Danh sách mua sắm</h2>
+<input id="shopName" placeholder="Tên món cần mua">
+<input id="shopQty" type="number" min="1" value="1" placeholder="Số lượng">
+<button class="add" onclick="addShop()">
+Thêm vào danh sách
+</button>
+<div id="shopList"></div>
+</div>
+</section>
+<!-- ================= THÀNH VIÊN ================= -->
+<section class="page" id="member">
+<div class="card">
+<h2>👨‍👩‍👧 Thành viên gia đình</h2>
+<input id="memberName" placeholder="Tên thành viên">
+<input id="memberRole" placeholder="Vai trò (Ba, Mẹ, Con...)">
+<button class="add" onclick="addMember()">
+Thêm thành viên
+</button>
+<div id="memberList"></div>
+</div></section>
+<!-- ================= LỊCH ================= -->
+<section class="page" id="calendar">
+<div class="card">
+<h2>📅 Lịch gia đình</h2>
+<input id="eventName" placeholder="Tên sự kiện">
+<input id="eventDate" type="date">
+<input id="eventNote" placeholder="Ghi chú">
+<button class="add" onclick="addEvent()">
+Thêm lịch
+</button>
+<div id="eventList"></div>
+</div>
+</section>
+<!-- ================= HÓA ĐƠN ================= -->
+<section class="page" id="bill">
+<div class="card">
+<h2>🧾 Quản lý hóa đơn</h2>
+<input id="billName" placeholder="Tên hóa đơn">
+<input id="billAmount" type="number" placeholder="Số tiền">
+<input id="billDate" type="date">
+<button class="add" onclick="addBill()">
+Thêm hóa đơn
+</button>
+<div id="billList"></div>
+</div>
+</section>
+</div>
+<script>
+/* ================= LƯU DỮ LIỆU ================= */
+let works = JSON.parse(localStorage.getItem("works")) || [];
+let money = JSON.parse(localStorage.getItem("money")) || [];
+let shops = JSON.parse(localStorage.getItem("shops")) || [];
+let members = JSON.parse(localStorage.getItem("members")) || [];
+let events = JSON.parse(localStorage.getItem("events")) || [];
+let bills = JSON.parse(localStorage.getItem("bills")) || [];
+/* ================= CHUYỂN TRANG ================= */
+function showPage(pageId,button){
+document.querySelectorAll(".page").forEach(function(page){
+page.classList.remove("active");
+});
+document.getElementById(pageId).classList.add("active");
+document.querySelectorAll(".menu button").forEach(function(btn){
+btn.classList.remove("active");
+});
+button.classList.add("active");
+}
+/* ================= CÔNG VIỆC ================= */
+function addWork(){
+let name=document.getElementById("workName").value.trim();
+let date=document.getElementById("workDate").value;
+if(name===""){
+alert("Bạn hãy nhập tên công việc!");
+return;
+}
+works.push({
+id:Date.now(),
+name:name,
+date:date,
+done:false
+});
+localStorage.setItem("works",JSON.stringify(works));
+document.getElementById("workName").value="";
+document.getElementById("workDate").value="";
+renderWorks();
+}
+function toggleWork(id){
+works=works.map(function(work){
+if(work.id===id){
+work.done=!work.done;
+}
+return work;
+});
+localStorage.setItem("works",JSON.stringify(works));
+renderWorks();
+}
+function deleteWork(id){
+if(confirm("Bạn có chắc muốn xóa công việc này?")){
+works=works.filter(function(work){
+return work.id!==id;
+});
+localStorage.setItem("works",JSON.stringify(works));
+renderWorks();
+}
+}
+function renderWorks(){
+let list=document.getElementById("workList");
+list.innerHTML="";
+if(works.length===0){
+list.innerHTML='<div class="empty">Chưa có công việc nào.</div>';
+}else{
+works.forEach(function(work){
+let div=document.createElement("div");
+div.className="item";
+div.innerHTML=`
+<div class="item-left">
+<label>
+<input class="check"
+type="checkbox"
+${work.done?"checked":""}
+onchange="toggleWork(${work.id})">
+<span class="${work.done?"done":""}">
+${work.name}</span>
+</label>
+${work.date?
+`<div class="item-date">📅 ${formatDate(work.date)}</div>`
+:""}
+</div>
+<button class="del"
+onclick="deleteWork(${work.id})">
+Xóa
+</button>
+`;
+list.appendChild(div);
+});
+}
+updateStats();
+}
+function updateStats(){
+let total=works.length;
+let completed=works.filter(function(work){
+return work.done;
+}).length;
+let pending=total-completed;
+document.getElementById("total").textContent=total;
+document.getElementById("pending").textContent=pending;
+document.getElementById("completed").textContent=completed;
+}
+/* ================= THU CHI ================= */
+function addMoney(){
+let type=document.getElementById("moneyType").value;
+let name=document.getElementById("moneyName").value.trim();
+let amount=Number(document.getElementById("moneyAmount").value);
+let date=document.getElementById("moneyDate").value;
+if(name===""){
+alert("Bạn hãy nhập nội dung!");
+return;
+}
+if(!amount || amount<=0){
+alert("Bạn hãy nhập số tiền!");
+return;
+}
+money.push({
+id:Date.now(),
+type:type,
+name:name,
+amount:amount,
+date:date
+});
+localStorage.setItem("money",JSON.stringify(money));
+document.getElementById("moneyName").value="";
+document.getElementById("moneyAmount").value="";
+document.getElementById("moneyDate").value="";
+renderMoney();
+}
+function deleteMoney(id){if(confirm("Bạn có chắc muốn xóa hóa đơn này?")){
+
+bills=bills.filter(function(item){
+return item.id!==id;
+});
+
+localStorage.setItem("bills",JSON.stringify(bills));
+
+renderBills();
+
+}
+
+}
+
+
+function renderBills(){
+
+let list=document.getElementById("billList");
+
+list.innerHTML="";
+
+if(bills.length===0){
+
+list.innerHTML='<div class="empty">Chưa có hóa đơn nào.</div>';
+
+return;
+
+}
+
+bills.forEach(function(item){
+
+let div=document.createElement("div");
+
+div.className="item";
+
+div.innerHTML=`
+
+<div class="item-left">
+
+<label>
+
+<input class="check"
+type="checkbox"
+${item.paid?"checked":""}
+onchange="toggleBill(${item.id})">
+
+<span class="${item.paid?"done":""}">
+${item.name}
+</span>
+
+</label>
+
+<div class="item-date">
+💰 ${formatMoney(item.amount)}
+<br>
+📅 Hạn: ${formatDate(item.date)}
+<br>
+<span class="${item.paid?"paid":"unpaid"}">
+${item.paid?"✓ Đã thanh toán":"⚠ Chưa thanh toán"}
+</span>
+</div>
+
+</div>
+
+<button class="del"
+onclick="deleteBill(${item.id})">
+Xóa
+</button>
+
+`;
+
+list.appendChild(div);
+
+});
+
+}
+
+
+/* ================= HỖ TRỢ ================= */
+
+function formatMoney(number){
+
+return Number(number).toLocaleString("vi-VN")+" đ";
+
+}
+
+
+function formatDate(date){
+
+let parts=date.split("-");
+
+return parts[2]+"/"+parts[1]+"/"+parts[0];
+
+}
+
+
+/* ================= KHỞI ĐỘNG ================= */
+
+renderWorks();
+renderMoney();
+renderShop();
+renderMembers();
+renderEvents();
+renderBills();
+
+</script>
+
+</body>
